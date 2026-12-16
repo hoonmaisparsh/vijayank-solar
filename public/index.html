@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css">
+<title>VA Solar | Book a site visit</title></head><body>
+<header><img src="/logo.jpg" alt="VA Solar logo"><a href="#book">Book a visit</a></header>
+<main>
+<div class="hero">
+ <section><h1>Put your roof to work.</h1><p>Solar panels designed for your home or business. We visit your site, check the roof and your electricity use, then recommend a system size.</p></section>
+ <form id="book"><h2>Book a consultation visit</h2>
+  <label>Name<input name="name" required></label>
+  <label>Phone<input name="phone" type="tel" required></label>
+  <label>Email (optional)<input name="email" type="email"></label>
+  <label>Site address<textarea name="address" required></textarea></label>
+  <label>Property type<select name="property"><option>Home</option><option>Business</option><option>Industry</option><option>Farm</option></select></label>
+  <label>Monthly electricity bill in ₹ (optional)<input name="bill" type="number" min="0"></label>
+  <label>Preferred visit date<input name="date" type="date" required></label>
+  <label>Message (optional)<textarea name="message"></textarea></label>
+  <button>Request visit</button><p id="msg" role="status"></p>
+ </form>
+</div>
+<section class="services"><h2>What we do</h2>
+<p><b>Rooftop solar:</b> on-grid, off-grid and hybrid systems.</p>
+<p><b>Solar water pumps:</b> for farms and irrigation.</p>
+<p><b>Maintenance:</b> cleaning, inspection and repairs.</p></section>
+</main><footer>© VA Solar</footer>
+<script>
+const f = document.getElementById('book'), msg = document.getElementById('msg');
+f.date.min = new Date().toLocaleDateString('en-CA');
+f.onsubmit = async e => {
+  e.preventDefault(); msg.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/visits', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    f.reset(); msg.textContent = 'Visit requested. We will call you to confirm the time.';
+  } catch (err) { msg.textContent = err.message; }
+};
+</script></body></html>

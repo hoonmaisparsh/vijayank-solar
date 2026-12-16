@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css">
+<title>VA Solar | Admin</title></head><body>
+<header><img src="/logo.jpg" alt="VA Solar logo"><a href="/">View website</a></header>
+<main><h1>Site visits</h1>
+<form id="login"><label>Admin password<input id="pw" type="password" required></label><button>Sign in</button></form>
+<p id="msg" role="status"></p>
+<div id="panel" hidden><label>Show<select id="filter"><option>All</option><option>New</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select></label>
+<p><button id="refresh">Refresh</button></p>
+<div class="table"><table><thead><tr><th>Visit date</th><th>Customer</th><th>Site</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div></main>
+<script>
+const $ = id => document.getElementById(id), S = ['New', 'Scheduled', 'Completed', 'Cancelled'];
+let visits = [];
+const api = async (url, opt = {}) => {
+  const r = await fetch(url, { ...opt, headers: { 'x-admin-password': $('pw').value } });
+  const d = await r.json(); if (!r.ok) throw new Error(d.error); return d;
+};
+function draw() {
+  const list = visits.filter(v => ['All', v.status].includes($('filter').value)).sort((a, b) => a.date.localeCompare(b.date));
+  $('rows').replaceChildren(...list.map(v => {
+    const tr = document.createElement('tr');
+    for (const t of [v.date, `${v.name}\n${v.phone}\n${v.email}`, v.address, `${v.property}\nBill: ${v.bill || '-'}\n${v.message}`]) {
+      const td = tr.insertCell(); td.textContent = t; td.style.whiteSpace = 'pre-line';
+    }
+    const sel = document.createElement('select');
+    sel.append(...S.map(s => new Option(s))); sel.value = v.status; sel.style.minWidth = '8rem';
+    sel.onchange = async () => {
+      try { await api('/api/visits/' + v.id, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) }); v.status = sel.value; $('msg').textContent = 'Status saved.'; }
+      catch (e) { $('msg').textContent = e.message; }
+      draw();
+    };
+    tr.insertCell().append(sel); return tr;
+  }));
+  if (!list.length) $('rows').insertRow().insertCell().textContent = 'No visits to show.';
+}
+async function refresh() {
+  try { visits = await api('/api/visits'); $('panel').hidden = false; $('login').hidden = true; $('msg').textContent = ''; draw(); }
+  catch (e) { $('msg').textContent = e.message; }
+}
+$('login').onsubmit = e => { e.preventDefault(); refresh(); };
+$('refresh').onclick = refresh; $('filter').onchange = draw;
+</script></body></html>
