@@ -1,6 +1,6 @@
-# VA Solar
+# Vijayank Solar and Electricals
 
-Solar company website with a consultation visit form and a site visit admin page.
+Clean Energy, Smarter Savings — website with a consultation visit form and a site visit admin page.
 
 ## Run (Node 18+, no packages to install)
     ADMIN_PASSWORD=choose-a-strong-one npm start

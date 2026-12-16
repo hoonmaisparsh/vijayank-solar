@@ -1,35 +1,127 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css">
-<title>VA Solar | Book a site visit</title></head><body>
-<header><img src="/logo.jpg" alt="VA Solar logo"><a href="#book">Book a visit</a></header>
-<main>
-<div class="hero">
- <section><h1>Put your roof to work.</h1><p>Solar panels designed for your home or business. We visit your site, check the roof and your electricity use, then recommend a system size.</p></section>
- <form id="book"><h2>Book a consultation visit</h2>
-  <label>Name<input name="name" required></label>
-  <label>Phone<input name="phone" type="tel" required></label>
-  <label>Email (optional)<input name="email" type="email"></label>
-  <label>Site address<textarea name="address" required></textarea></label>
-  <label>Property type<select name="property"><option>Home</option><option>Business</option><option>Industry</option><option>Farm</option></select></label>
-  <label>Monthly electricity bill in ₹ (optional)<input name="bill" type="number" min="0"></label>
-  <label>Preferred visit date<input name="date" type="date" required></label>
-  <label>Message (optional)<textarea name="message"></textarea></label>
-  <button>Request visit</button><p id="msg" role="status"></p>
- </form>
-</div>
-<section class="services"><h2>What we do</h2>
-<p><b>Rooftop solar:</b> on-grid, off-grid and hybrid systems.</p>
-<p><b>Solar water pumps:</b> for farms and irrigation.</p>
-<p><b>Maintenance:</b> cleaning, inspection and repairs.</p></section>
-</main><footer>© VA Solar</footer>
-<script>
-const f = document.getElementById('book'), msg = document.getElementById('msg');
-f.date.min = new Date().toLocaleDateString('en-CA');
-f.onsubmit = async e => {
-  e.preventDefault(); msg.textContent = 'Sending…';
-  try {
-    const r = await fetch('/api/visits', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-    if (!r.ok) throw new Error((await r.json()).error);
-    f.reset(); msg.textContent = 'Visit requested. We will call you to confirm the time.';
-  } catch (err) { msg.textContent = err.message; }
-};
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Vijayank Solar and Electricals | Clean Energy, Smarter Savings</title>
+</head>
+<body>
+  <div class="site-header">
+    <header>
+      <a class="brand" href="/">
+        <img src="logo.jpg" alt="Vijayank Solar and Electricals logo">
+        <span class="brand-text">
+          <span class="brand-name">Vijayank Solar and Electricals</span>
+          <span class="brand-tagline">Clean Energy, Smarter Savings</span>
+        </span>
+      </a>
+      <a class="nav-cta" href="#book">Book a visit</a>
+    </header>
+  </div>
+
+  <main>
+    <div class="hero">
+      <section class="hero-copy">
+        <div class="tagline-pill">
+          <span class="tagline-dot" aria-hidden="true"></span>
+          <span>Clean Energy, Smarter Savings</span>
+        </div>
+        <h1>Put your roof <span class="accent">to work.</span></h1>
+        <p class="hero-lead">
+          Solar panels and electrical solutions designed for your home, business, or farm.
+          Vijayank Solar and Electricals visits your site, checks your roof and electricity use, and recommends the right system size.
+        </p>
+        <ul class="highlights">
+          <li><span><strong>On-site inspection:</strong> Roof structure, sunlight exposure, and load assessment.</span></li>
+          <li><span><strong>Tailored sizing:</strong> Clear system and savings recommendations built around your bill.</span></li>
+          <li><span><strong>End-to-end electricals:</strong> Safe wiring, inverter setup, and ongoing maintenance.</span></li>
+        </ul>
+      </section>
+
+      <form id="book">
+        <h2>Book a consultation visit</h2>
+        <p class="form-sub">Schedule an engineer visit from Vijayank Solar and Electricals.</p>
+        <label>Name<input name="name" required></label>
+        <label>Phone<input name="phone" type="tel" required></label>
+        <label>Email (optional)<input name="email" type="email"></label>
+        <label>Site address<textarea name="address" required></textarea></label>
+        <label>Property type
+          <select name="property">
+            <option>Home</option>
+            <option>Business</option>
+            <option>Industry</option>
+            <option>Farm</option>
+          </select>
+        </label>
+        <label>Monthly electricity bill in ₹ (optional)<input name="bill" type="number" min="0"></label>
+        <label>Preferred visit date<input name="date" type="date" required></label>
+        <label>Message (optional)<textarea name="message"></textarea></label>
+        <button>Request visit</button>
+        <p id="msg" role="status"></p>
+      </form>
+    </div>
+
+    <section class="services">
+      <div class="services-head">
+        <h2>What we do</h2>
+        <p>Reliable solar power and electrical services for every property.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card">
+          <span class="service-badge">Solar</span>
+          <h3>Rooftop solar</h3>
+          <p>On-grid, off-grid and hybrid systems engineered for maximum generation and savings.</p>
+        </article>
+        <article class="service-card">
+          <span class="service-badge">Agriculture</span>
+          <h3>Solar water pumps</h3>
+          <p>Durable solar pumping systems built for farms, borewells, and daily irrigation.</p>
+        </article>
+        <article class="service-card">
+          <span class="service-badge">Electricals</span>
+          <h3>Electrical &amp; inverters</h3>
+          <p>Complete wiring, earthing, distribution boards, and backup inverter installations.</p>
+        </article>
+        <article class="service-card">
+          <span class="service-badge">Care</span>
+          <h3>Maintenance</h3>
+          <p>Scheduled panel cleaning, performance inspection, and prompt technical repairs.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© Vijayank Solar and Electricals</span>
+      <span class="footer-tagline">Clean Energy, Smarter Savings</span>
+    </div>
+  </footer>
+
+  <script>
+    const f = document.getElementById('book'), msg = document.getElementById('msg');
+    f.date.min = new Date().toLocaleDateString('en-CA');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      msg.className = '';
+      msg.textContent = 'Sending…';
+      try {
+        const r = await fetch('/api/visits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(f)))
+        });
+        if (!r.ok) throw new Error((await r.json()).error);
+        f.reset();
+        msg.className = 'ok';
+        msg.textContent = 'Visit requested. We will call you to confirm the time.';
+      } catch (err) {
+        msg.className = 'err';
+        msg.textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>
