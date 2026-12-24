@@ -1,35 +1,36 @@
 # Vijayank Solar and Electricals
 
-Clean Energy, Smarter Savings — website with a consultation visit form and a site visit admin page.
+Clean Energy, Smarter Savings — static website ready for GitHub Pages, connected directly to Supabase for consultation visit bookings and admin management.
 
-## Run (Node 18+, no packages to install)
-    ADMIN_PASSWORD=choose-a-strong-one npm start
-Windows PowerShell: `$env:ADMIN_PASSWORD="choose-a-strong-one"; npm start`
+## GitHub Pages Deployment
+The static site lives in `public/` and deploys automatically via [.github/workflows/pages.yml](.github/workflows/pages.yml).
 
-Website: http://localhost:3000. Admin: http://localhost:3000/admin
+1. **Create an Admin User in Supabase**
+   - Open **Authentication → Users** in your Supabase Dashboard (`zxghkheibfwhykodxuwp`) and click **Add user → Create new user** with your admin email and password.
+   - In **SQL Editor**, authorize that user as an admin (replace the email with yours):
+     ```sql
+     insert into public.admin_users (user_id)
+     select id from auth.users where email = 'your-admin@example.com';
+     ```
+   - *(Optional)* Under **Authentication → URL Configuration**, add your GitHub Pages URL (`https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/`) to **Site URL** / **Redirect URLs**.
 
-## Supabase
-Run `supabase/schema.sql` in the Supabase SQL editor. This creates the `visits` table with RLS enabled.
+2. **Push to GitHub & Enable Pages**
+   ```bash
+   git add .
+   git commit -m "Deploy Vijayank Solar and Electricals to GitHub Pages"
+   git push -u origin main
+   ```
+   - On GitHub, go to **Settings → Pages**.
+   - Under **Build and deployment → Source**, choose **GitHub Actions**.
+   - Once the workflow finishes, your site is live at `https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/` (and the admin page at `.../admin.html`).
 
-Set these server environment variables (never expose the service-role key to browser code):
-
-Windows PowerShell:
+## Local Preview (Optional)
+You can preview the `public/` folder locally with any static server or with [server.js](server.js):
 ```powershell
-$env:SUPABASE_URL="https://YOUR_PROJECT.supabase.co"
-$env:SUPABASE_SERVICE_ROLE_KEY="YOUR_SUPABASE_SERVICE_ROLE_KEY"
-$env:ADMIN_PASSWORD="choose-a-strong-one"
 npm start
 ```
+Then open `http://localhost:3000/` and `http://localhost:3000/admin.html`.
 
-Use **Project Settings > API** to get the project URL and **service_role** key. Do not commit or share the service-role key. `.env.example` lists the variables, but Node does not load `.env` files unless you add a loader or export the variables in your shell/platform.
-
-## Push to GitHub
-Create an empty repo on GitHub, then:
-
-    git remote add origin https://github.com/YOUR-USERNAME/va-solar.git
-    git push -u origin main
-
-## Deploying
-Needs a Node host; GitHub Pages will not run the form or admin. Use HTTPS.
-
-When Supabase variables are set, visits are stored in Supabase instead of `data/visits.json`. Without those variables, visits are saved in `data/visits.json`, so use a host with persistent storage for local-file storage.
+## Security & Database
+- Browser code in `public/supabase-config.js` uses only the public Supabase URL and publishable key (`sb_publishable_...`).
+- Row Level Security (`supabase/schema.sql`) allows public visitors (`anon`) to **insert** new visit requests only (`status = 'New'`), while **select**, **update**, and **delete** require an authenticated user listed in `public.admin_users`.

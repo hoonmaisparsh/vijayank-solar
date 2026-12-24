@@ -514,6 +514,38 @@ tbody tr:hover {
   background: #f6fbf8;
 }
 
+.btn-danger {
+  background: #fef2f2;
+  color: #b42318;
+  border: 1px solid #f3c2be;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.btn-danger:hover {
+  background: #b42318;
+  color: #fff;
+  filter: none;
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--green);
+  border: 2px solid var(--green);
+}
+
+.btn-secondary:hover {
+  background: var(--green);
+  color: #fff;
+  filter: none;
+}
+
 /* Footer */
 footer {
   background: var(--green-dark);

@@ -5,27 +5,29 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="logo.jpg">
   <title>Vijayank Solar and Electricals | Admin</title>
 </head>
 <body>
   <div class="site-header">
     <header>
-      <a class="brand" href="/">
+      <a class="brand" href="index.html">
         <img src="logo.jpg" alt="Vijayank Solar and Electricals logo">
         <span class="brand-text">
           <span class="brand-name">Vijayank Solar and Electricals</span>
           <span class="brand-tagline">Clean Energy, Smarter Savings</span>
         </span>
       </a>
-      <a class="nav-link-secondary" href="/">View website</a>
+      <a class="nav-link-secondary" href="index.html">View website</a>
     </header>
   </div>
 
   <main>
     <h1>Site visits</h1>
     <form id="login">
-      <label>Admin password<input id="pw" type="password" required></label>
-      <button>Sign in</button>
+      <label>Admin email<input id="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
     </form>
     <p id="msg" role="status"></p>
     <div id="panel" hidden>
@@ -40,6 +42,7 @@
           </select>
         </label>
         <button id="refresh" type="button">Refresh</button>
+        <button id="logout" type="button" class="btn-secondary">Sign out</button>
       </div>
       <div class="table">
         <table>
@@ -50,6 +53,7 @@
               <th>Site</th>
               <th>Details</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -65,41 +69,120 @@
     </div>
   </footer>
 
-  <script>
-    const $ = id => document.getElementById(id), S = ['New', 'Scheduled', 'Completed', 'Cancelled'];
+  <script type="module">
+    import { supabase } from './supabase-config.js';
+
+    const $ = id => document.getElementById(id);
+    const S = ['New', 'Scheduled', 'Completed', 'Cancelled'];
+    const VISIT_COLS = 'id, name, phone, email, address, property, bill, date, message, status, created_at';
     let visits = [];
-    const api = async (url, opt = {}) => {
-      const r = await fetch(url, { ...opt, headers: { 'x-admin-password': $('pw').value } });
-      const d = await r.json(); if (!r.ok) throw new Error(d.error); return d;
-    };
+
     function draw() {
-      const list = visits.filter(v => ['All', v.status].includes($('filter').value)).sort((a, b) => a.date.localeCompare(b.date));
+      const list = visits
+        .filter(v => ['All', v.status].includes($('filter').value))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
       $('rows').replaceChildren(...list.map(v => {
         const tr = document.createElement('tr');
-        for (const t of [v.date, `${v.name}\n${v.phone}\n${v.email}`, v.address, `${v.property}\nBill: ${v.bill || '-'}\n${v.message}`]) {
-          const td = tr.insertCell(); td.textContent = t; td.style.whiteSpace = 'pre-line';
+        for (const t of [
+          v.date,
+          `${v.name}\n${v.phone}\n${v.email}`,
+          v.address,
+          `${v.property}\nBill: ${v.bill || '-'}\n${v.message}`
+        ]) {
+          const td = tr.insertCell();
+          td.textContent = t;
+          td.style.whiteSpace = 'pre-line';
         }
+
         const sel = document.createElement('select');
-        sel.append(...S.map(s => new Option(s))); sel.value = v.status; sel.style.minWidth = '8rem';
+        sel.append(...S.map(s => new Option(s)));
+        sel.value = v.status;
+        sel.style.minWidth = '8rem';
         sel.onchange = async () => {
+          sel.disabled = true;
           try {
-            await api('/api/visits/' + v.id, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+            const { error } = await supabase
+              .from('visits')
+              .update({ status: sel.value })
+              .eq('id', v.id);
+            if (error) throw error;
             v.status = sel.value;
             $('msg').className = 'ok';
             $('msg').textContent = 'Status saved.';
           } catch (e) {
             $('msg').className = 'err';
-            $('msg').textContent = e.message;
+            $('msg').textContent = e.message || 'Could not update status.';
           }
           draw();
         };
-        tr.insertCell().append(sel); return tr;
+        tr.insertCell().append(sel);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-danger';
+        del.textContent = 'Delete';
+        del.onclick = async () => {
+          if (!confirm(`Delete visit for ${v.name} on ${v.date}?`)) return;
+          del.disabled = true;
+          try {
+            const { error } = await supabase
+              .from('visits')
+              .delete()
+              .eq('id', v.id);
+            if (error) throw error;
+            visits = visits.filter(x => x.id !== v.id);
+            $('msg').className = 'ok';
+            $('msg').textContent = 'Visit deleted.';
+            draw();
+          } catch (e) {
+            del.disabled = false;
+            $('msg').className = 'err';
+            $('msg').textContent = e.message || 'Could not delete visit.';
+          }
+        };
+        tr.insertCell().append(del);
+        return tr;
       }));
-      if (!list.length) $('rows').insertRow().insertCell().textContent = 'No visits to show.';
+
+      if (!list.length) {
+        const empty = $('rows').insertRow().insertCell();
+        empty.colSpan = 6;
+        empty.textContent = 'No visits to show.';
+      }
     }
+
     async function refresh() {
       try {
-        visits = await api('/api/visits');
+        const { data: { user }, error: userErr } = await supabase.auth.getUser();
+        if (userErr || !user) {
+          $('panel').hidden = true;
+          $('login').hidden = false;
+          return;
+        }
+
+        const { data: adminRow, error: adminErr } = await supabase
+          .from('admin_users')
+          .select('user_id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (adminErr || !adminRow) {
+          await supabase.auth.signOut();
+          $('panel').hidden = true;
+          $('login').hidden = false;
+          $('msg').className = 'err';
+          $('msg').textContent = 'This account is not authorized as an admin.';
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('visits')
+          .select(VISIT_COLS)
+          .order('date', { ascending: true });
+        if (error) throw error;
+
+        visits = data || [];
         $('panel').hidden = false;
         $('login').hidden = true;
         $('msg').className = '';
@@ -107,11 +190,40 @@
         draw();
       } catch (e) {
         $('msg').className = 'err';
-        $('msg').textContent = e.message;
+        $('msg').textContent = e.message || 'Could not load visits.';
       }
     }
-    $('login').onsubmit = e => { e.preventDefault(); refresh(); };
-    $('refresh').onclick = refresh; $('filter').onchange = draw;
+
+    $('login').onsubmit = async e => {
+      e.preventDefault();
+      $('msg').className = '';
+      $('msg').textContent = 'Signing in…';
+      const { error } = await supabase.auth.signInWithPassword({
+        email: $('email').value.trim(),
+        password: $('pw').value
+      });
+      if (error) {
+        $('msg').className = 'err';
+        $('msg').textContent = error.message;
+        return;
+      }
+      await refresh();
+    };
+
+    $('logout').onclick = async () => {
+      await supabase.auth.signOut();
+      visits = [];
+      $('pw').value = '';
+      $('panel').hidden = true;
+      $('login').hidden = false;
+      $('msg').className = '';
+      $('msg').textContent = 'Signed out.';
+    };
+
+    $('refresh').onclick = refresh;
+    $('filter').onchange = draw;
+
+    refresh();
   </script>
 </body>
 </html>
